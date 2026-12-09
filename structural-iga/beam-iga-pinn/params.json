@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "units": "nondimensional; dimensional recovery in plan v3 section 4.1",
+  "material_for_modal": {
+    "E_over_kappaG": 3.12,
+    "_note": "steel, nu = 0.3, kappa = 5/6"
+  },
+  "sign_convention": "w and q positive downward (towards foundation); theta = w' - gamma; M = -e theta'; V = (a/phi)(w' - theta)",
+  "formulation": "timoshenko_mixed_order",
+  "discretization": {
+    "T1": {
+      "degree_w": 5,
+      "degree_theta": 4,
+      "breaks": {
+        "type": "end_graded",
+        "h0": 0.002,
+        "growth": 1.25,
+        "layer_end": 0.2,
+        "n_mid": 10
+      },
+      "n_gauss": 6,
+      "_note": "production mesh from runT1Convergence (W2-C): 40 elements, p=5/4, 86 free dof, max QoI error 2.2e-5 on 17 points; uniform 32 el p=4 fails (22% on V_max)"
+    },
+    "T2": {
+      "degree_w": 5,
+      "degree_theta": 4,
+      "breaks": {
+        "type": "uniform",
+        "n": 96
+      },
+      "n_gauss": 8,
+      "_note": "production mesh from runT2Convergence (W3-A): smallest dof count passing all criteria on 25 points: p=5, 96 el uniform, ng=8, 201 dof; max errors on 25 pts: V 9.7e-5, x_w/L_fine abs 2.4e-4"
+    }
+  },
+  "cases": {
+    "T1": {
+      "supports": [
+        "clamped",
+        "pinned"
+      ],
+      "foundation": "bilateral",
+      "load": "linear",
+      "_status": "main line"
+    },
+    "T2": {
+      "supports": [
+        "free",
+        "free"
+      ],
+      "foundation": "tensionless",
+      "load": "gauss",
+      "load_width": 0.05,
+      "_status": "main line from W3"
+    },
+    "T3": {
+      "_status": "extension, not used in W2"
+    }
+  },
+  "parameters": {
+    "T1": {
+      "names": [
+        "r",
+        "phi_hat",
+        "k_hat",
+        "a"
+      ],
+      "r": [
+        0.4,
+        1.0,
+        "uniform"
+      ],
+      "phi_hat": [
+        0.001,
+        0.16,
+        "loguniform"
+      ],
+      "k_hat": [
+        10,
+        100000.0,
+        "loguniform"
+      ],
+      "a": [
+        0.0,
+        1.0,
+        "uniform"
+      ]
+    },
+    "T2": {
+      "names": [
+        "r",
+        "phi_hat",
+        "k_hat",
+        "xi_c"
+      ],
+      "r": [
+        0.4,
+        1.0,
+        "uniform"
+      ],
+      "phi_hat": [
+        0.001,
+        0.16,
+        "loguniform"
+      ],
+      "k_hat": [
+        1000.0,
+        100000.0,
+        "loguniform"
+      ],
+      "xi_c": [
+        0.2,
+        0.8,
+        "uniform"
+      ]
+    }
+  },
+  "sampling": {
+    "method": "lhs",
+    "train_sizes": [
+      20,
+      50,
+      100,
+      200,
+      500
+    ],
+    "val": 50,
+    "test": 200,
+    "extrap": 50,
+    "extrap_margin": 0.15,
+    "mc": 100000,
+    "seed": 0
+  },
+  "reference": {
+    "T1": {
+      "degree_w": 5,
+      "breaks": {
+        "type": "end_graded",
+        "h0": 0.001,
+        "growth": 1.25,
+        "layer_end": 0.2,
+        "n_mid": 20
+      },
+      "breaks_refine_levels": 3,
+      "_note": "these breaks bisected 3 times = 448 elements; self-check against 896 elements gives 5.9e-9 (round-off floor)"
+    },
+    "T2": {
+      "degree_w": 5,
+      "breaks": {
+        "type": "uniform",
+        "n": 512
+      },
+      "selfcheck_breaks": {
+        "type": "uniform",
+        "n": 1024
+      }
+    }
+  },
+  "qoi": [
+    "w_max",
+    "x_w_max",
+    "M0",
+    "M_max",
+    "V_max",
+    "R_max",
+    "strain_energy"
+  ],
+  "iga_pinn": {
+    "dtype": "float64",
+    "mu_ref": {
+      "T1": [
+        0.7,
+        0.01265,
+        100,
+        0.5
+      ],
+      "T2": [
+        0.7,
+        0.01265,
+        10000.0,
+        0.5
+      ]
+    },
+    "precond": "foundation_aware_basis",
+    "amplitude": {
+      "T1": "1/(185+k)",
+      "T2": "F*beta/(2k), F=0.05*sqrt(pi), beta=(k/4)^(1/4)"
+    },
+    "loss_weight": "1/s^2",
+    "net": {
+      "width": 128,
+      "depth": 4,
+      "activation": "tanh",
+      "last_layer_init_std": 0.001
+    },
+    "adam": {
+      "lr": 0.001,
+      "lr_min": 1e-05,
+      "steps": 30000,
+      "batch": 512
+    },
+    "lbfgs": {
+      "iters": 1000,
+      "fixed_batch": 4096,
+      "line_search": "strong_wolfe"
+    },
+    "validation": {
+      "every": 500,
+      "n_samples": 50
+    },
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "gates": {
+      "G0": 1e-10,
+      "G1_T1": 1e-08,
+      "G2_median": 0.001,
+      "G2_max": 0.01,
+      "G0_T2": 1e-10,
+      "G1_T2": 1e-08,
+      "G3_median": 0.01,
+      "G3_contact_len_p95": 0.02
+    }
+  },
+  "solver": {
+    "active_set_max_iter": 50
+  }
+}

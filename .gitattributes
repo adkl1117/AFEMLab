@@ -1,0 +1,9 @@
+* text=auto
+*.m   text
+*.md  text
+*.json text
+*.mat binary
+*.png binary
+*.pdf binary
+# exact bytes: data files store the SHA-256 of these files
+**/params.json -text

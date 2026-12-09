@@ -1,0 +1,46 @@
+{
+  "_info": "Problem parameters. Keep in sync with problem_definition.md. Units: SI, angles in degrees. Tags: T = thesis, T-mod = thesis simplified, A = our assumption.",
+  "version": "0.1",
+
+  "geometry": {
+    "H":   {"value": 180.0, "unit": "m", "tag": "T"},
+    "a0":  {"value": 35.0,  "unit": "m", "tag": "A", "note": "base ellipse major axis (full axis)"},
+    "b0":  {"value": 20.0,  "unit": "m", "tag": "A", "note": "base ellipse minor axis (full axis)"},
+    "twist_distribution": {"value": "linear", "tag": "A"},
+    "taper_distribution": {"value": "linear", "tag": "A"}
+  },
+
+  "design": {
+    "psi": {"min": 0.0, "max": 240.0, "unit": "deg", "tag": "A", "note": "total twist, top vs base"},
+    "tau": {"min": 0.0, "max": 0.3,   "unit": "-",   "tag": "A", "note": "top axes = (1 - tau) * base axes"}
+  },
+
+  "structure": {
+    "support":        {"value": "clamped base, free top", "tag": "T"},
+    "f1_target":      {"value": 0.2,   "unit": "Hz",    "tag": "T-mod"},
+    "bulk_density":   {"value": 200.0, "unit": "kg/m^3", "tag": "A"},
+    "nu":             {"value": 0.3,   "unit": "-",      "tag": "A",
+                       "note": "equivalent Poisson ratio, our assumption, not from the thesis; used for G = E/(2(1+nu)) and the shear coefficient"}
+  },
+
+  "wind": {
+    "rho_air": {"value": 1.225, "unit": "kg/m^3", "tag": "T"},
+    "kappa":   {"value": 0.41,  "unit": "-",      "tag": "T"},
+    "f_coriolis": {"value": 1e-4, "unit": "1/s",  "tag": "T"},
+    "z_ref":   {"value": 80.0,  "unit": "m",      "tag": "T"},
+    "z_min":   {"value": 5.0,   "unit": "m",      "tag": "A"},
+    "CD":      {"value": 1.0,   "unit": "-",      "tag": "A", "note": "placeholder, to be replaced by a table CD(alpha)"}
+  },
+
+  "uncertain": {
+    "theta": {"distribution": "von_mises", "mean": 80.0, "kappa_vm": null, "unit": "deg", "tag": "A",
+              "note": "direction the wind blows TOWARDS (= load direction), counter-clockwise from the base major axis (x). Mean 80 deg = thesis theta_PWD 260 deg (direction the wind comes FROM) turned by 180 deg; orientation of our tower relative to the thesis compass is our choice. Concentration still to choose"},
+    "U_ref": {"distribution": "weibull", "scale": null, "shape": null, "unit": "m/s", "tag": "T-mod",
+              "note": "independent of theta (our simplification); parameters still to choose"},
+    "z0":    {"distribution": "uniform", "min": 0.01, "max": 0.1, "unit": "m", "tag": "T"}
+  },
+
+  "statistics": {
+    "cvar_beta": {"value": 0.90, "tag": "T"}
+  }
+}

@@ -1,0 +1,17 @@
+# MATLAB
+*.asv
+*.autosave
+slprj/
+*.mexw64
+*.mexa64
+*.mexmaci64
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# local dependencies (see structural-iga/beam-iga-pinn/README.md)
+third_party/cane/
+# training logs and smoke runs written by the scripts
+**/results/runs_matlab/smoke_*/
+**/results/runs_matlab/*/train.log
